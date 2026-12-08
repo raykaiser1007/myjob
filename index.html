@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello · myjob</title>
+  <title>로그인 · myjob</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -15,17 +15,54 @@
       background: #f5f6f8;
       color: #1f2937;
     }
-    main { text-align: center; padding: 2rem; }
+    main { width: 100%; max-width: 380px; padding: 2rem; text-align: center; }
     h1 {
-      font-size: clamp(3rem, 10vw, 6rem);
+      font-size: 2.5rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #2563eb;
     }
-    .subtitle { margin-top: 0.75rem; font-size: 1.125rem; color: #4b5563; }
+    .subtitle { margin-top: 0.5rem; font-size: 1rem; color: #4b5563; }
+    form {
+      margin-top: 2rem;
+      padding: 1.75rem;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      text-align: left;
+    }
+    label { display: block; font-size: 0.9rem; font-weight: 600; color: #374151; }
+    input {
+      width: 100%;
+      margin-top: 0.4rem;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    .field + .field { margin-top: 1rem; }
+    .message { min-height: 1.25rem; margin-top: 0.75rem; font-size: 0.875rem; }
+    .message.error { color: #dc2626; }
+    .message.success { color: #16a34a; }
+    button {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
     .today {
       display: inline-block;
-      margin-top: 2rem;
+      margin-top: 1.5rem;
       padding: 0.6rem 1.2rem;
       border-radius: 999px;
       background: #fff;
@@ -37,8 +74,24 @@
 </head>
 <body>
   <main>
-    <h1>Hello</h1>
-    <p class="subtitle">달력 작업 관리 도구 – 준비 중</p>
+    <h1>myjob</h1>
+    <p class="subtitle">달력 작업 관리 도구</p>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="user-id">아이디 또는 이메일</label>
+        <input type="text" id="user-id" name="userId" autocomplete="username"
+               placeholder="아이디 또는 이메일을 입력하세요">
+      </div>
+      <div class="field">
+        <label for="password">비밀번호</label>
+        <input type="password" id="password" name="password" autocomplete="current-password"
+               placeholder="비밀번호를 입력하세요">
+      </div>
+      <p class="message" id="message" role="alert"></p>
+      <button type="submit">로그인</button>
+    </form>
+
     <p class="today" id="today"></p>
   </main>
   <script>
@@ -47,6 +100,40 @@
       '오늘은 ' + now.toLocaleDateString('ko-KR', {
         year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
       });
+
+    const form = document.getElementById('login-form');
+    const message = document.getElementById('message');
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = 'message ' + type;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const userId = form.userId.value.trim();
+      const password = form.password.value;
+
+      if (!userId) {
+        showMessage('아이디 또는 이메일을 입력하세요.', 'error');
+        form.userId.focus();
+        return;
+      }
+      // '@'가 있으면 이메일로 보고 형식을 확인한다.
+      if (userId.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userId)) {
+        showMessage('이메일 형식이 올바르지 않습니다.', 'error');
+        form.userId.focus();
+        return;
+      }
+      if (!password) {
+        showMessage('비밀번호를 입력하세요.', 'error');
+        form.password.focus();
+        return;
+      }
+
+      // 실제 인증은 아직 없음: 화면에서만 처리한다.
+      showMessage(userId + '님, 로그인되었습니다. (화면 데모)', 'success');
+    });
   </script>
 </body>
 </html>
